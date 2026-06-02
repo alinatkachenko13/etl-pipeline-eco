@@ -2,6 +2,8 @@
 
 Парсинг экологических документов (PDF, DOCX, сканы) и ответы на вопросы по тексту томов. FastAPI + офлайн-сбор `answers.csv`.
 
+Код в каталоге [`eco-doc-ai/`](eco-doc-ai/).
+
 ## Данные
 
 В git нет папки `data/` — её кладёте локально. Ожидаемая структура:
@@ -27,7 +29,8 @@ pip install -r requirements.txt
 Сбор ответов на весь test:
 
 ```bash
-cd src && python build_submission_answers.py
+cd eco-doc-ai/src
+python build_submission_answers.py
 ```
 
 → `eco-doc-ai/answers.csv`
@@ -47,8 +50,15 @@ cd src && python build_submission_answers.py
 | POST | `/parse` |
 | POST | `/question` |
 
-Подробнее: `docs/TZ_API.md`. Docker: `docker compose up --build`.
+Подробнее: [`eco-doc-ai/docs/TZ_API.md`](eco-doc-ai/docs/TZ_API.md).
+
+Docker:
+
+```bash
+cd eco-doc-ai
+docker compose up --build
+```
 
 ## Код
 
-`parsers.py` · `text_chunks.py` · `document_store.py` · `document_resolver.py` · `app.py` · `build_submission_answers.py`
+`eco-doc-ai/src/`: `parsers.py` · `text_chunks.py` · `document_store.py` · `document_resolver.py` · `app.py` · `build_submission_answers.py`
