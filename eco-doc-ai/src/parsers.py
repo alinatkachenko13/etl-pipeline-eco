@@ -97,25 +97,13 @@ def _pdf_page_to_png(page: fitz.Page, dpi: int = 150) -> Path:
     return Path(tmp_path)
 
 
-def _paddle_lines_from_ocr_result(result) -> list[str]:
-    lines: list[str] = []
-    for block in result or []:
-        if not block:
-            continue
-        for item in block:
-            text = item[1][0].strip()
-            if text:
-                lines.append(text)
-    return lines
-
-
 def _ocr_single_pdf_page(page: fitz.Page, ocr, dpi: int) -> str:
-    from ocr import run_ocr_on_image
+    from ocr import ocr_result_lines, run_ocr_on_image
 
     tmp = _pdf_page_to_png(page, dpi=dpi)
     try:
         result = run_ocr_on_image(ocr, str(tmp))
-        return "\n".join(_paddle_lines_from_ocr_result(result)).strip()
+        return "\n".join(ocr_result_lines(result)).strip()
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -762,7 +750,7 @@ def _ensure_ocr_input_path(path: str, ext: str) -> tuple[str, str | None]:
 
 
 def parse_image(path: str) -> dict:
-    from ocr import get_ocr, run_ocr_on_image
+    from ocr import get_ocr, ocr_result_lines, run_ocr_on_image
 
     ext = Path(path).suffix.lower()
     file_type = ext.lstrip(".")
@@ -775,14 +763,7 @@ def parse_image(path: str) -> dict:
         if temp_path:
             Path(temp_path).unlink(missing_ok=True)
 
-    lines = []
-    for block in result or []:
-        if not block:
-            continue
-        for item in block:
-            t = item[1][0].strip()
-            if t:
-                lines.append(t)
+    lines = ocr_result_lines(result)
 
     out["text"] = normalize_text(postprocess_ocr_text("\n".join(lines)))
     out["metadata"]["ocr_used"] = True
